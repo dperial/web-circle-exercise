@@ -10,6 +10,7 @@
   flex-direction: column; /* Arrange children in a column */
   justify-content: space-between; /* Space between content and button */
   height: 100%; /* Full height to encapsulate content and button */
+  position: relative; /* For absolute positioning of wishlist button */
 }
 
 .menuItem h3 {
@@ -85,4 +86,20 @@
 
 .menuItemDetail a:hover {
   text-decoration: underline;
+}
+.wishlistBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.6rem;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  transition: transform 0.2s ease, color 0.2s ease;
+  color: #888;
+}
+
+.wishlistBtn:hover {
+  transform: scale(1.2);
+  color: red;
 }

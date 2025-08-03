@@ -13,3 +13,28 @@
   gap: 20px; /* Space between each menu item/card */
   justify-content: center; /* Center the cards in the menu container */
 }
+.tabs {
+  display: flex;
+  gap: 1rem;
+  margin-left: 2rem;
+}
+
+.tabs button {
+  background: #f2f2f2;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s ease, transform 0.2s ease;
+  color: black;
+}
+
+.tabs button:hover {
+  transform: translateY(-1px);
+}
+
+.tabs .activeTab {
+  background: #007bff;
+  color: rgb(255, 255, 255);
+}

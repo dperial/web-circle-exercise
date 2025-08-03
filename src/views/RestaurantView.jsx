@@ -10,12 +10,20 @@ const RestaurantView = () => {
   const [dishes, setDishes] = useState([]);
   // This is the search query that will be used to filter dishes
   const [searchEl, setSearchEl] = useState("");
+  // Wishlist is to manage the user's favorite dishes
+  const [wishlist, setWishlist] = useState([]);
+  // This is to manage the active tab in the UI
+  const [activeTab, setActiveTab] = useState("all"); // "all" or "wishlist"
 
   // useDebouncedCallback takes a function as a parameter and as the second parameter
   // the number of milliseconds it should wait until it is actually called so a user
   // can type freely and as long as they are typing a letter quicker than 500ms, the function won't fire yet.
   // This is to optimize user experience and communication with the server
   const debouncedEffectHook = useDebouncedCallback(() => {
+    // Prevent API call on whislist Tab
+    if ( activeTab !== "all" ) {
+      return;
+    }
     let currentEffect = true;
     // Fetching data from the API
     fetch(
@@ -53,26 +61,72 @@ const RestaurantView = () => {
   // useEffect can take a variable that is a function and does not need to be defined as an anonymous () => {} arrow function
   // This is especially important when using more controlled techniques like debouncing
   useEffect(debouncedEffectHook, [debouncedEffectHook, searchEl]);
-
+  // This effect is to save the wishlist to localStorage whenever it changes
+  const toggleWishlist = (dish) => {
+    setWishlist((prev) => {
+      if (prev.some((item) => item.idMeal === dish.idMeal)) {
+        // If the dish is already in the wishlist, remove it
+        return prev.filter((item) => item.idMeal !== dish.idMeal);
+      } else {
+        return [...prev, dish];
+      }
+    });
+  };
+  // Filter wishlist locally if searchEl is not Empty
+  const filteredWishlist = wishlist.filter((item) =>
+    item.strMeal.toLowerCase().includes(searchEl.toLowerCase())
+  );
   return (
     <>
       <NavBar>
         <h1>ReDI React Restaurant</h1>
 
         <SearchField onSearch={setSearchEl}  />
+        {/* Tabs */}
+        <div className={styles.tabs}>
+          <button
+            onClick={() => setActiveTab("all")}
+            className={activeTab === "all" ? styles.activeTab : ""}
+          >
+            All Dishes
+          </button>
+          <button
+            onClick={() => setActiveTab("wishlist")}
+            className={activeTab === "wishlist" ? styles.activeTab : ""}
+          >
+            Wishlist ({wishlist.length})
+          </button>
+        </div>
       </NavBar>
 
       <div className={styles.restaurantWrapper}>
         <div className={styles.menu}>
-          {dishes.length > 0 ? (
-            dishes.map((dish) => (
+            {activeTab === "all" ? (
+            dishes.length > 0 ? (
+              dishes.map((dish) => (
+                <MenuItem
+                  dish={dish}
+                  key={dish.idMeal}
+                  onToggleWishlist={() => toggleWishlist(dish)}
+                  inWishlist={wishlist.some((item) => item.idMeal === dish.idMeal)}
+                />
+              ))
+            ) : (
+              <p>No dishes found :(</p>
+            )
+          ) : wishlist.length === 0 ? (
+            <p>No menus in your wishlist yet.</p>
+          ) : filteredWishlist.length > 0 ? (
+            filteredWishlist.map((dish) => (
               <MenuItem
                 dish={dish}
                 key={dish.idMeal}
+                onToggleWishlist={() => toggleWishlist(dish)}
+                inWishlist={true}
               />
             ))
           ) : (
-            <p>No dishes found :(</p>
+            <p>No menus in wishlist match your search.</p>
           )}
         </div>
       </div>
